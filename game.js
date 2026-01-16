@@ -6,12 +6,22 @@ const BIRD_SIZE = 50;
 const MAX_VELOCITY = 30;
 const MIN_VELOCITY = -30;
 
+let gameRunning = true;
+
 const bird = {
     x: 0,
     y: (canvas.height / 2) - (BIRD_SIZE/2),
     size: BIRD_SIZE,
     velocity: 5,
-    color: "red"
+    color: "red",
+
+    jump() {
+        this.velocity -= 40;
+        if(this.velocity < MIN_VELOCITY){
+            this.velocity = MIN_VELOCITY;
+        }
+    }
+
 }
 
 function drawBorder() {
@@ -50,27 +60,51 @@ function initializeCanvas(){
         if (e.code !== "Space") {
             return;
         }
-
-        bird.velocity -= 50;
-        if(bird.velocity < MIN_VELOCITY){
-            bird.velocity = MIN_VELOCITY;
-        }
-
-        console.log("pressed space");
-
+        bird.jump();
     });
 }
 
 
+function checkCollisions() {
+
+    // check if the bird hit the top
+    if (bird.y <= 0){
+        console.log("hit top!")
+        return true;
+    }
+
+    // check if the bird hit the bottom
+    if(bird.y >= canvas.height){
+        console.log("hit bottom!")
+        return true;
+    }
+
+    // TODO: check if bird hit a pipe.
+
+    return false;
+}
+
+function die(){
+    console.log(bird.x, bird.y);
+    gameRunning = false;
+}
+
 initializeCanvas();
 
 function gameLoop() {
+    if(!gameRunning){
+        console.log("game over!");
+        return;
+    }
     clearCanvas();
     drawBorder();
-    drawBird();
-
     applyGravity();
     moveBird();
+    drawBird();
+
+    if(checkCollisions()){
+        die();
+    }
 
 
     requestAnimationFrame(gameLoop);
