@@ -6,6 +6,7 @@ const BIRD_SIZE = 50;
 const MAX_VELOCITY = 30;
 const MIN_VELOCITY = -30;
 
+let highestScore = 0;
 let gameRunning = true;
 
 const bird = {
@@ -20,8 +21,12 @@ const bird = {
         if(this.velocity < MIN_VELOCITY){
             this.velocity = MIN_VELOCITY;
         }
-    }
+    },
 
+    reset() {
+        this.y = (canvas.height / 2) - (BIRD_SIZE/2);
+        this.velocity = 5;
+    }
 }
 
 function drawBorder() {
@@ -60,10 +65,20 @@ function initializeCanvas(){
         if (e.code !== "Space") {
             return;
         }
-        bird.jump();
+
+        if (gameRunning){
+            bird.jump();
+        } else {
+            resetGame();
+        }
+
     });
 }
 
+function resetGame(){
+    gameRunning = true;
+    bird.reset();
+}
 
 function checkCollisions() {
 
@@ -89,15 +104,57 @@ function die(){
     gameRunning = false;
 }
 
-initializeCanvas();
+
+function drawBackground() {
+    ctx.fillStyle = "#2bd7fb";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+
+const TOP_POSITION = 0;
+const MID_POSITION = 1;
+const BOTTOM_POSITION = 2;
+
+function displayTextInPosition(text, pos){
+    ctx.font = 'bold 30px Arial';
+    ctx.fillStyle = 'black';
+    ctx.textAlign = 'center';
+
+    let x, y;
+    switch (pos) {
+        case TOP_POSITION:
+            x = canvas.width / 2;
+            y = canvas.height / 2  - 100;
+            break;
+        case MID_POSITION:
+            x = canvas.width / 2;
+            y = canvas.height / 2;
+            break;
+        case BOTTOM_POSITION:
+            x = canvas.width / 2;
+            y = canvas.height / 2  + 100;
+            break;
+        default:
+            console.error("unknown position: " + pos);
+    }
+
+    ctx.fillText(text, x, y);
+}
 
 function gameLoop() {
+    clearCanvas();
+    drawBackground();
+    drawBorder();
+
     if(!gameRunning){
-        console.log("game over!");
+        displayTextInPosition("High Score is: " + highestScore, TOP_POSITION);
+        displayTextInPosition("Game Over!", MID_POSITION);
+        displayTextInPosition("Press Space to retry", BOTTOM_POSITION);
+
+        requestAnimationFrame(gameLoop);
         return;
     }
-    clearCanvas();
-    drawBorder();
+
     applyGravity();
     moveBird();
     drawBird();
@@ -107,7 +164,14 @@ function gameLoop() {
     }
 
 
+    // TODO: pipes graphics
+    // TODO: pipes collisions
+    // TODO: high score HUD
+    // TODO: sprite for player
+    // TODO: add delay / countdown for physics to kick in.
+
     requestAnimationFrame(gameLoop);
 }
 
+initializeCanvas();
 gameLoop();
