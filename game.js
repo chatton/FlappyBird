@@ -3,8 +3,14 @@ const ctx = canvas.getContext("2d");
 
 const BIRD_X_POS = 50;
 const BIRD_SIZE = 50;
+
 const MAX_VELOCITY = 30;
 const MIN_VELOCITY = -30;
+
+const PIPE_WIDTH = 75;
+const PIPE_HEIGHT = 200; // TODO: make this dynamic
+
+const PIPE_MOVE_SPEED = 5;
 
 let highestScore = 0;
 let gameRunning = true;
@@ -17,7 +23,7 @@ const bird = {
     color: "red",
 
     jump() {
-        this.velocity -= 40;
+        this.velocity -= 30;
         if(this.velocity < MIN_VELOCITY){
             this.velocity = MIN_VELOCITY;
         }
@@ -26,6 +32,76 @@ const bird = {
     reset() {
         this.y = (canvas.height / 2) - (BIRD_SIZE/2);
         this.velocity = 5;
+    }
+}
+
+
+
+const pipes = [
+    {
+        x: 500,
+        y: 0,
+        width: PIPE_WIDTH,
+        height: PIPE_HEIGHT,
+        color: "green",
+    },
+    {
+        x: 500,
+        y: canvas.height - PIPE_HEIGHT,
+        width: PIPE_WIDTH,
+        height: PIPE_HEIGHT,
+        color: "green",
+    }
+];
+
+
+function spawnPipes(pipes) {
+
+
+
+
+    let diff = Math.random() * (100 - 50) + 50;
+
+    let finalAHeight = PIPE_HEIGHT - diff;
+    let finalBHeight = PIPE_HEIGHT + diff;
+
+    const flip = Math.random() < 0.5;
+
+    if(flip){
+        let tmp = finalAHeight;
+        finalAHeight = finalBHeight;
+        finalBHeight = tmp;
+    }
+
+
+    pipes.push(
+        {
+            x: 500,
+            y: 0,
+            width: PIPE_WIDTH,
+            height: finalAHeight,
+            color: "green",
+        },
+        {
+            x: 500,
+            y: canvas.height - finalBHeight,
+            width: PIPE_WIDTH,
+            height: finalBHeight,
+            color: "green",
+        }
+    );
+}
+
+function movePipes(pipes) {
+    for(let pipe of pipes){
+        pipe.x -= PIPE_MOVE_SPEED;
+    }
+}
+
+function drawPipes(pipes){
+    for(let pipe of pipes){
+        ctx.fillStyle = pipe.color;
+        ctx.fillRect(pipe.x, pipe.y, pipe.width, pipe.height);
     }
 }
 
@@ -141,6 +217,11 @@ function displayTextInPosition(text, pos){
     ctx.fillText(text, x, y);
 }
 
+let last = performance.now();
+let acc = 0;
+const pipeSpawnTimer = 2000;
+
+
 function gameLoop() {
     clearCanvas();
     drawBackground();
@@ -156,6 +237,18 @@ function gameLoop() {
     }
 
     applyGravity();
+
+    let now = performance.now();
+    acc += now - last;
+    last = now;
+    if(acc >= pipeSpawnTimer){
+        spawnPipes(pipes);
+        acc -= pipeSpawnTimer;
+    }
+
+    movePipes(pipes);
+    drawPipes(pipes);
+
     moveBird();
     drawBird();
 
